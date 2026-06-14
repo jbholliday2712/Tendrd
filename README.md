@@ -1,36 +1,60 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Tendrd
 
-## Getting Started
+A two-sided UK marketplace connecting facilities managers with verified,
+certified fire and security contractors. See [`BUILD_BRIEF.md`](./BUILD_BRIEF.md)
+for the full v1 spec and [`PROGRESS.md`](./PROGRESS.md) for build status.
 
-First, run the development server:
+## Stack
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- **Next.js 16** (App Router) + React 19 + TypeScript
+- **Supabase** — Postgres, Auth, Storage (via `@supabase/ssr`)
+- **Resend** — tender match alert emails
+- **Tailwind CSS v4** — design tokens in `src/app/globals.css`
+- **Vercel** — hosting
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+> This project pins Next.js 16, which has breaking changes vs earlier
+> versions (e.g. `middleware` is now `proxy`, `cookies()` is async). Consult
+> `node_modules/next/dist/docs/` before changing framework-level code.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Getting started
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Install dependencies:
 
-## Learn More
+   ```bash
+   npm install
+   ```
 
-To learn more about Next.js, take a look at the following resources:
+2. Create `.env.local` from the template and fill in your keys:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+   ```bash
+   cp .env.example .env.local
+   ```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+   | Variable                        | Purpose                                    |
+   | ------------------------------- | ------------------------------------------ |
+   | `NEXT_PUBLIC_SUPABASE_URL`      | Supabase project URL                       |
+   | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anon (public) key                 |
+   | `SUPABASE_SERVICE_ROLE_KEY`     | Server-only key for tender matching        |
+   | `RESEND_API_KEY`                | Resend API key for match alert emails      |
+   | `NEXT_PUBLIC_SITE_URL`          | Base URL for links in emails (no trailing slash) |
 
-## Deploy on Vercel
+3. Run the dev server:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+   ```bash
+   npm run dev
+   ```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+   Open [http://localhost:3000](http://localhost:3000).
+
+## Supabase clients
+
+- `src/lib/supabase/client.ts` — `createClient()` for Client Components.
+- `src/lib/supabase/server.ts` — async `createClient()` for Server
+  Components, Server Actions, and Route Handlers.
+
+## Design system
+
+Brand tokens (colours, fonts) are declared in `src/app/globals.css` under
+Tailwind's `@theme`, generating utilities like `bg-ink`, `text-steel`,
+`border-line`. Fonts (Space Grotesk / Inter / IBM Plex Mono) are loaded via
+`next/font/google` in `src/app/layout.tsx`.
