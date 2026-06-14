@@ -1,37 +1,66 @@
 # Tendrd v1 — Build Progress
 
 Working notes for continuing the build (see BUILD_BRIEF.md for the full spec).
+This checklist follows the **Build order** in BUILD_BRIEF.md. Do one step per
+session; verify before moving on.
+
+## Build order checklist
+- [x] 1. Next.js setup + Tailwind design tokens + Supabase connection
+- [ ] 2. Database schema + RLS policies (+ tender_ref generation)
+- [ ] 3. Auth — signup/login, role selection, redirect to correct onboarding
+- [ ] 4. FM onboarding + Sites CRUD
+- [ ] 5. Contractor onboarding (incl. certifications input)
+- [ ] 6. Post Tender form + tender_ref + matching logic + Resend email
+- [ ] 7. Contractor: Browse Tenders (matched) + Tender detail + Submit Bid
+- [ ] 8. FM: My Tenders + Tender detail/compare bids + Award
+- [ ] 9. Contractor: My Bids
+- [ ] 10. Profile pages (both sides)
+- [ ] 11. Landing page (lowest priority, can be parallel)
+- [ ] 12. Visual QA pass — screenshot every page, check against design system
 
 ## Done
 - [x] Next.js scaffold (App Router, TypeScript, Tailwind v4, src dir, `@/*` alias,
-      ESLint, Turbopack) — created via create-next-app, copied into this folder.
-      Note: folder is `Tendrd` (capital T per user request); package name stays
-      lowercase `tendrd` due to npm naming rules.
+      ESLint, Turbopack) — created via create-next-app.
+      Note: folder is `Tendrd` (capital T); package name stays lowercase `tendrd`
+      (npm naming rules).
 - [x] Git repo initialised by create-next-app.
+- [x] **Step 1 — Setup, design tokens, Supabase connection** (2026-06-14)
+      - Installed deps: `@supabase/supabase-js`, `@supabase/ssr` (0.12.0), `resend`.
+      - Design tokens in `src/app/globals.css` via Tailwind v4 `@theme` — all
+        BUILD_BRIEF colours (ink, steel, amber, paper, line, grey, text-primary/
+        -secondary, status greens/reds) exposed as utilities (`bg-ink`,
+        `text-steel`, `border-line`, …). Fonts wired as theme vars: `font-display`
+        (Space Grotesk), `font-body` (Inter), `font-mono` (IBM Plex Mono). Body
+        defaults to paper bg + Inter; headings default to Space Grotesk.
+      - Fonts loaded via `next/font/google` in `src/app/layout.tsx` (replaced the
+        Geist starter fonts), weights per spec. Metadata updated to Tendrd.
+      - Supabase client helpers in `src/lib/supabase/`:
+          - `client.ts` — browser client (anon key).
+          - `server.ts` — server client; `cookies()` is awaited (async in
+            Next 16), getAll/setAll cookie adapter per @supabase/ssr 0.12.
+          - `admin.ts` — service-role client, server-only (for matching + emails).
+      - `.env.local.example` with all required vars (Supabase URL/anon/service,
+        Resend key, site URL).
+      - Replaced the starter `page.tsx` with a minimal placeholder using the new
+        tokens (the real landing page is step 11).
+      - Verified with `npm run build` — compiles clean; Google fonts fetched OK.
 
-## Environment notes
-- Windows 11, Node 24.14.0, npm 11.9.0. No Docker → no local Supabase;
-  build against a hosted Supabase project. Write SQL migrations in
-  `supabase/migrations/` for the user to apply via the Supabase SQL editor.
-- The tendrd-v1.html mockup does NOT exist on this machine — build from the
-  design system spec in BUILD_BRIEF.md.
-- OneDrive Desktop: folder renames get locked (use copy instead of rename
-  if needed). npm install works but is slow-ish here.
+## Decisions / notes
+- Shared UI components (ticket card with corner brackets, verified badge, cert
+  badge) were NOT built in step 1 — they aren't part of build-order step 1.
+  Build them when first needed (listings/profiles) or alongside the landing page,
+  in `src/components/`, using the design tokens above.
+- DB migrations: write SQL in `supabase/migrations/` for the user to apply via
+  the Supabase SQL editor (no local Supabase/Docker assumed).
+- `tender_ref` format: `TND-YYYY-NNNNN` — generate via DB trigger/sequence in
+  step 2.
 
-## Next steps (in order)
-1. `npm install` + add deps: `@supabase/supabase-js @supabase/ssr resend`
-2. Design tokens in `src/app/globals.css` (Tailwind v4 `@theme`), fonts via
-   `next/font/google` (Space Grotesk, Inter, IBM Plex Mono), shared UI
-   components (ticket card with corner brackets, verified stamp, cert badge)
-3. SQL migration: schema from BUILD_BRIEF.md + RLS policies + tender_ref
-   generation (e.g. trigger or sequence: TND-YYYY-NNNNN)
-4. Supabase client helpers (browser + server via @supabase/ssr), auth pages,
-   role picker, middleware for auth/role redirects
-5. FM onboarding + Sites CRUD
-6. Contractor onboarding (incl. certifications)
-7. Post Tender + matching + Resend emails
-8. Contractor browse/bid; FM compare/award; My Bids; Profiles
-9. Landing page
-10. `.env.local.example` (NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY,
-    SUPABASE_SERVICE_ROLE_KEY, RESEND_API_KEY, NEXT_PUBLIC_SITE_URL) + README
-11. Verify with `npm run build` + visual QA
+## Next step
+**Step 2 — Database schema + RLS policies.** Create
+`supabase/migrations/0001_init.sql` with: all tables from BUILD_BRIEF.md
+(profiles, contractors, certifications, facilities_managers, sites, tenders,
+bids, engineers), the `tender_ref` auto-generation (sequence + trigger,
+`TND-YYYY-NNNNN`), and RLS policies (contractors/FMs read-write only their own
+rows; tenders readable by matching contractors, writable by owning FM; bids
+writable by owning contractor, readable by the tender's FM). Confirm schema &
+RLS are correct before building any UI that depends on them.

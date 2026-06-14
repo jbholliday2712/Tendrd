@@ -1,26 +1,50 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/*
+  Tendrd design system — see BUILD_BRIEF.md.
+  Tailwind v4 @theme: each token below becomes a utility, e.g.
+  --color-ink → bg-ink / text-ink / border-ink, --font-display → font-display.
+*/
+@theme {
+  /* Brand colours */
+  --color-ink: #14213d;
+  --color-ink-hover: #1f3358;
+  --color-steel: #4a6fa5;
+  --color-steel-light: #eaf0f9;
+  --color-amber: #f2a93b;
+  --color-amber-dark: #c7821e;
+  --color-paper: #faf9f6;
+  --color-paper-2: #f2f0ea;
+  --color-line: #e0ddd4;
+  --color-grey: #8d8d87;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  /* Text */
+  --color-text-primary: #22282f;
+  --color-text-secondary: #5c6470;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  /* Status */
+  --color-green: #3f8a5c;
+  --color-green-light: #e8f3ec;
+  --color-red: #c24b3f;
+  --color-red-light: #fbebe9;
+
+  /* Typography */
+  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-ibm-plex-mono), ui-monospace, monospace;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-paper);
+  color: var(--color-text-primary);
+  font-family: var(--font-body);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-display);
 }
